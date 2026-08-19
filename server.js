@@ -55,27 +55,25 @@
 // })
 
 
-
 import express from "express";
-import config from "./config/config.js";
-// import logger from "./middleware/logger.js";
-// import errorHandler from "./middleware/errorHandler.js";
+import { connectDB } from './config/db.js';
 import studentRoutes from "./routes/studentRoutes.js";
+import dotenv from 'dotenv';
+dotenv.config();
+import router from './routes/authRoute.js';
+import verifyToken from './middleware/verifyToken.js';
 
 const app = express();
-// --- middleware (order matters) ---
 
-app.use(express.json()); // read JSON bodies
+connectDB();
 
-// app.use(logger); // log every request
 
-// --- routes ---
+app.use(express.json());
 app.use("/api/students", studentRoutes);
-
-// --- error handler (always last) ---
-
+app.use("/api/auth", router);
 // app.use(errorHandler);
 
-app.listen(config.port, () => {
-    console.log(`${config.appName} running on http://localhost:${config.port}`);
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
 });
